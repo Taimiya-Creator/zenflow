@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -20,19 +21,30 @@ export default function EditArticlePage() {
       if (foundArticle) {
         setArticle(foundArticle);
       } else {
-        notFound();
+        // We need to give Firestore a moment to load the data initially
+        // A better solution would be a global loading state or direct fetch
+        setTimeout(() => {
+          const foundArticle = getArticleBySlug(slug);
+          if (foundArticle) {
+            setArticle(foundArticle);
+          } else {
+            notFound();
+          }
+        }, 1000)
       }
     }
   }, [slug, getArticleBySlug, isLoading]);
 
-  const handleSubmit = (articleData: {
+  const handleSubmit = async (articleData: {
     title: string;
     content: string;
     tags: string[];
   }) => {
-    if (!article) return;
-    const newSlug = updateArticle(article.slug, articleData);
-    router.push(`/admin${newSlug !== article.slug ? `/edit/${newSlug}` : ''}`);
+    if (!article || !article.id) return;
+    const newSlug = await updateArticle(article.id, article.slug, articleData);
+    if (newSlug !== article.slug) {
+        router.push(`/admin/edit/${newSlug}`);
+    }
     router.refresh();
   };
   

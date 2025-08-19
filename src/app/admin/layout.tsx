@@ -1,10 +1,24 @@
+
+"use client";
+
 import React from "react";
+import { useRequireAuth } from "@/hooks/use-auth";
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { user, loading } = useRequireAuth();
+
+  if (loading || !user) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div>Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto">
       <header className="mb-8 pb-4 border-b">

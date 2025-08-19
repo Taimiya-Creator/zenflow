@@ -1,4 +1,6 @@
+
 export interface Article {
+  id?: string; // Add optional id for Firestore documents
   slug: string;
   title: string;
   author: string;

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -45,7 +46,7 @@ export default function AdminDashboardPage() {
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
-          <Card key={article.slug}>
+          <Card key={article.id}>
             <CardHeader>
               <CardTitle className="font-headline text-lg line-clamp-2">
                 {article.title}
@@ -81,7 +82,7 @@ export default function AdminDashboardPage() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => deleteArticle(article.slug)}>
+                    <AlertDialogAction onClick={() => article.id && deleteArticle(article.id)}>
                       Delete
                     </AlertDialogAction>
                   </AlertDialogFooter>

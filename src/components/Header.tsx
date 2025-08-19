@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CodeXml, Home, Info, Menu, LogIn, User } from "lucide-react";
+import { CodeXml, Home, Info, Menu, LogIn, User, LogOut } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -24,6 +26,79 @@ const navLinks = [
 export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
+
+  const AuthButton = () => {
+    if (user) {
+      return (
+        <>
+          <Link
+            href="/admin"
+            className={cn(
+              buttonVariants({ variant: "ghost" }),
+              "transition-colors duration-300",
+            )}
+          >
+            <User className="h-4 w-4 mr-2" />
+            Dashboard
+          </Link>
+          <Button variant="outline" onClick={signOut}>
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
+        </>
+      );
+    }
+    return (
+      <Link
+        href="/login"
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "transition-colors duration-300",
+        )}
+      >
+        <LogIn className="h-4 w-4 mr-2" />
+        Login
+      </Link>
+    );
+  };
+
+  const MobileAuthButton = ({onAction}: {onAction: () => void}) => {
+    if (user) {
+      return (
+        <>
+          <Link
+            href="/admin"
+            onClick={onAction}
+            className="flex items-center p-2 rounded-md text-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <User className="h-5 w-5 mr-3" />
+            Dashboard
+          </Link>
+          <button
+            onClick={() => {
+              signOut();
+              onAction();
+            }}
+            className="flex items-center p-2 rounded-md text-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground w-full text-left"
+          >
+            <LogOut className="h-5 w-5 mr-3" />
+            Logout
+          </button>
+        </>
+      )
+    }
+    return (
+       <Link
+          href="/login"
+          onClick={onAction}
+          className="flex items-center p-2 rounded-md text-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+        >
+          <LogIn className="h-5 w-5 mr-3" />
+          Login
+        </Link>
+    )
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -70,16 +145,7 @@ export function Header() {
               </Link>
             );
           })}
-          <Link
-            href="/login"
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "transition-colors duration-300",
-            )}
-          >
-            <LogIn className="h-4 w-4 mr-2" />
-            Login
-          </Link>
+          <AuthButton />
         </nav>
 
         {/* Mobile Navigation */}
@@ -93,7 +159,7 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="left">
               <SheetHeader>
-                <SheetTitle className="sr-only">Main Menu</SheetTitle>
+                 <SheetTitle className="sr-only">Main Menu</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col space-y-4 p-4">
               <Link href="/" className="flex items-center space-x-2 mb-4">
@@ -130,14 +196,7 @@ export function Header() {
                     {label}
                   </Link>
                 ))}
-                 <Link
-                  href="/login"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center p-2 rounded-md text-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                  <LogIn className="h-5 w-5 mr-3" />
-                  Login
-                </Link>
+                <MobileAuthButton onAction={() => setIsMobileMenuOpen(false)} />
               </div>
             </SheetContent>
           </Sheet>
