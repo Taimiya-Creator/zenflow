@@ -37,6 +37,7 @@ export function Header() {
             className={cn(
               buttonVariants({ variant: "ghost" }),
               "transition-colors duration-300",
+              pathname === "/admin" && "text-primary hover:text-primary font-semibold"
             )}
           >
             <User className="h-4 w-4 mr-2" />
@@ -70,7 +71,11 @@ export function Header() {
           <Link
             href="/admin"
             onClick={onAction}
-            className="flex items-center p-2 rounded-md text-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className={cn("flex items-center p-2 rounded-md text-lg",
+               pathname.startsWith('/admin')
+                ? "bg-primary/10 text-primary font-semibold"
+                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            )}
           >
             <User className="h-5 w-5 mr-3" />
             Dashboard
