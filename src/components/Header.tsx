@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CodeXml, Home, NotebookPen } from "lucide-react";
+import { CodeXml, Home, NotebookPen, Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
+  { href: "/about", label: "About", icon: Info },
   { href: "/snippets", label: "Snippets", icon: CodeXml },
   { href: "/admin/create", label: "Create", icon: NotebookPen },
 ];
@@ -50,7 +51,7 @@ export function Header() {
                   buttonVariants({ variant: "ghost" }),
                   "transition-colors duration-300",
                   isActive
-                    ? "text-primary hover:text-primary"
+                    ? "text-primary hover:text-primary font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
