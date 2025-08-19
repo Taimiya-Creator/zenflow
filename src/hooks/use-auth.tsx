@@ -9,11 +9,9 @@ import {
   ReactNode
 } from 'react';
 import { 
-  getAuth, 
   onAuthStateChanged, 
   User, 
-  signOut as firebaseSignOut,
-  signInWithEmailAndPassword
+  signOut as firebaseSignOut
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
@@ -63,10 +61,11 @@ export const useRequireAuth = () => {
     const router = useRouter();
   
     useEffect(() => {
+      // We only want to redirect if loading is complete and there's no user.
       if (!auth.loading && !auth.user) {
         router.push('/login');
       }
-    }, [auth, router]);
+    }, [auth.loading, auth.user, router]);
   
     return auth;
 };

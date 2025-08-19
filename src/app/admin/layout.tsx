@@ -20,7 +20,9 @@ export default function AdminLayout({
   }
 
   if (!user) {
-    return null; // or a redirect message, but useRequireAuth handles the redirect
+    // Although useRequireAuth handles the redirect, this prevents any flicker of content
+    // for a moment before the redirect occurs.
+    return null; 
   }
 
 
