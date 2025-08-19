@@ -1,36 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
+import type { Article } from "@/lib/types";
+
+interface ArticleEditorProps {
+  article?: Article | null;
+  onSave: (data: { title: string; content: string; tags: string[] }) => void;
+}
 
 const PreviewPane = ({ title, content }: { title: string; content: string }) => (
-    <div className="prose dark:prose-invert max-w-none">
-        <h1 className="font-headline">{title || 'Article Title Preview'}</h1>
-        {content.split('\n').map((line, i) => {
-            if (line.startsWith('```')) {
-                return <pre key={i} className="bg-muted p-2 rounded"><code>{`// Code block preview`}</code></pre>;
-            }
-            if (line.startsWith('###')) {
-                return <h3 key={i} className="font-headline">{line.replace('###', '')}</h3>
-            }
-            if (line.startsWith('##')) {
-                return <h2 key={i} className="font-headline">{line.replace('##', '')}</h2>
-            }
-            return <p key={i}>{line}</p>;
-        })}
-    </div>
+  <div className="prose dark:prose-invert max-w-none">
+    <h1 className="font-headline">{title || "Article Title Preview"}</h1>
+    {content.split("\\n").map((line, i) => {
+      if (line.startsWith("```")) {
+        return (
+          <pre key={i} className="bg-muted p-2 rounded">
+            <code>{`// Code block preview`}</code>
+          </pre>
+        );
+      }
+      if (line.startsWith("###")) {
+        return (
+          <h3 key={i} className="font-headline">
+            {line.replace("###", "")}
+          </h3>
+        );
+      }
+      if (line.startsWith("##")) {
+        return (
+          <h2 key={i} className="font-headline">
+            {line.replace("##", "")}
+          </h2>
+        );
+      }
+      return <p key={i}>{line}</p>;
+    })}
+  </div>
 );
 
-
-export function ArticleEditor() {
+export function ArticleEditor({ article, onSave }: ArticleEditorProps) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [tags, setTags] = useState("");
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (article) {
+      setTitle(article.title);
+      setContent(article.content);
+      setTags(article.tags.join(", "));
+    }
+  }, [article]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,13 +68,8 @@ export function ArticleEditor() {
       });
       return;
     }
-    console.log("New Article:", { title, content });
-    toast({
-      title: "Article Created (in console)",
-      description: "Check the browser console for the new article object.",
-    });
-    setTitle("");
-    setContent("");
+    const tagsArray = tags.split(",").map((tag) => tag.trim()).filter(Boolean);
+    onSave({ title, content, tags: tagsArray });
   };
 
   return (
@@ -64,6 +85,15 @@ export function ArticleEditor() {
           />
         </div>
         <div>
+          <Label htmlFor="tags">Tags (comma-separated)</Label>
+          <Input
+            id="tags"
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="e.g., React, JavaScript, WebDev"
+          />
+        </div>
+        <div>
           <Label htmlFor="content">Content (Markdown)</Label>
           <Textarea
             id="content"
@@ -73,7 +103,7 @@ export function ArticleEditor() {
             className="min-h-[400px] font-code"
           />
         </div>
-        <Button type="submit">Create Article</Button>
+        <Button type="submit">{article ? "Save Changes" : "Create Article"}</Button>
       </form>
 
       <div>

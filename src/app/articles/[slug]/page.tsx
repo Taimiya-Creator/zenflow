@@ -1,28 +1,52 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { notFound, useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { articles } from "@/lib/articles";
+import { useArticles } from "@/hooks/use-articles";
 import { ArticleView } from "@/components/ArticleView";
 import { Badge } from "@/components/ui/badge";
+import type { Article } from "@/lib/types";
 
-interface ArticlePageProps {
-  params: {
-    slug: string;
-  };
-}
+export default function ArticlePage() {
+  const params = useParams();
+  const { getArticleBySlug, isLoading } = useArticles();
+  const [article, setArticle] = useState<Article | null>(null);
 
-export function generateStaticParams() {
-  return articles.map((article) => ({
-    slug: article.slug,
-  }));
-}
+  useEffect(() => {
+    if (!isLoading) {
+      const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
+      const foundArticle = getArticleBySlug(slug);
+      setArticle(foundArticle || null);
+    }
+  }, [params.slug, getArticleBySlug, isLoading]);
 
-export default function ArticlePage({ params }: ArticlePageProps) {
-  const article = articles.find((a) => a.slug === params.slug);
 
+  if (isLoading) {
+    return (
+        <div className="max-w-4xl mx-auto animate-pulse">
+            <div className="h-6 w-40 bg-muted rounded mb-4"></div>
+            <div className="h-12 w-3/4 bg-muted rounded mb-3"></div>
+            <div className="h-5 w-1/2 bg-muted rounded mb-4"></div>
+            <div className="flex gap-2 mb-8">
+                <div className="h-6 w-20 bg-muted rounded-full"></div>
+                <div className="h-6 w-24 bg-muted rounded-full"></div>
+            </div>
+            <div className="space-y-4">
+                <div className="h-5 w-full bg-muted rounded"></div>
+                <div className="h-5 w-full bg-muted rounded"></div>
+                <div className="h-5 w-5/6 bg-muted rounded"></div>
+            </div>
+        </div>
+    );
+  }
+  
   if (!article) {
+    // This will render the not-found.tsx component
     notFound();
+    return null;
   }
 
   const formattedDate = format(new Date(article.publishedDate), "MMMM d, yyyy");
