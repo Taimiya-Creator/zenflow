@@ -43,6 +43,7 @@ export function useArticles() {
     });
 
     return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
   const getArticleBySlug = useCallback((slug: string) => {
@@ -102,22 +103,22 @@ export function useArticles() {
 
   const updateArticle = async (
     id: string,
-    slug: string,
+    currentSlug: string,
     data: { title: string; content: string; tags: string[] }
   ) => {
     const articleRef = doc(db, 'articles', id);
     const newSlug = slugify(data.title);
 
-    if (newSlug !== slug) {
+    if (newSlug !== currentSlug) {
       const q = query(articlesCollection, where("slug", "==", newSlug));
       const querySnapshot = await getDocs(q);
       if (!querySnapshot.empty) {
         toast({
-          title: "Error",
-          description: "An article with the new title already exists.",
+          title: "Error: Title already exists",
+          description: "An article with this new title already exists. Please choose a different title.",
           variant: "destructive",
         });
-        return;
+        return currentSlug; // Return original slug on failure
       }
     }
     
@@ -127,7 +128,7 @@ export function useArticles() {
         title: "Success!",
         description: "Article has been updated.",
       });
-      return newSlug;
+      return newSlug; // Return new slug on success
     } catch (error) {
       console.error("Error updating document: ", error);
       toast({
@@ -135,7 +136,7 @@ export function useArticles() {
         description: "Could not update the article.",
         variant: "destructive"
       });
-      return slug;
+      return currentSlug; // Return original slug on failure
     }
   };
 

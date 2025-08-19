@@ -16,24 +16,20 @@ export default function EditArticlePage() {
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
 
   useEffect(() => {
-    if (!isLoading && slug) {
+    if (slug) {
+      // The articles hook might still be loading.
+      // We find the article from the hook's state if available.
       const foundArticle = getArticleBySlug(slug);
       if (foundArticle) {
         setArticle(foundArticle);
-      } else {
-        // We need to give Firestore a moment to load the data initially
-        // A better solution would be a global loading state or direct fetch
-        setTimeout(() => {
-          const foundArticle = getArticleBySlug(slug);
-          if (foundArticle) {
-            setArticle(foundArticle);
-          } else {
-            notFound();
-          }
-        }, 1000)
+      }
+      // If not found and the hook has finished loading, it means the article doesn't exist.
+      else if (!isLoading) {
+        notFound();
       }
     }
-  }, [slug, getArticleBySlug, isLoading]);
+  }, [slug, getArticleBySlug, isLoading, notFound]);
+
 
   const handleSubmit = async (articleData: {
     title: string;
@@ -42,10 +38,12 @@ export default function EditArticlePage() {
   }) => {
     if (!article || !article.id) return;
     const newSlug = await updateArticle(article.id, article.slug, articleData);
-    if (newSlug !== article.slug) {
+    if (newSlug && newSlug !== article.slug) {
         router.push(`/admin/edit/${newSlug}`);
+    } else {
+        // If slug didn't change, just refresh to show potential toast message etc.
+        router.refresh();
     }
-    router.refresh();
   };
   
   if (isLoading || !article) {
