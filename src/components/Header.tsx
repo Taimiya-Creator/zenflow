@@ -1,21 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CodeXml, Home, NotebookPen, Info } from "lucide-react";
+import { CodeXml, Home, NotebookPen, Info, Menu, LogIn, User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
   { href: "/about", label: "About", icon: Info },
   { href: "/snippets", label: "Snippets", icon: CodeXml },
-  { href: "/admin/create", label: "Create", icon: NotebookPen },
+  { href: "/admin", label: "Dashboard", icon: User },
 ];
 
 export function Header() {
   const pathname = usePathname();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -40,7 +43,9 @@ export function Header() {
             <span className="font-bold font-headline">ZenFlow</span>
           </Link>
         </div>
-        <nav className="flex flex-1 items-center space-x-2 justify-end">
+        
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex flex-1 items-center space-x-2 justify-end">
           {navLinks.map(({ href, label, icon: Icon }) => {
             const isActive = pathname === href;
             return (
@@ -60,7 +65,75 @@ export function Header() {
               </Link>
             );
           })}
+          <Link
+            href="/login"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "transition-colors duration-300",
+            )}
+          >
+            <LogIn className="h-4 w-4 mr-2" />
+            Login
+          </Link>
         </nav>
+
+        {/* Mobile Navigation */}
+        <div className="md:hidden flex flex-1 justify-end">
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left">
+              <div className="flex flex-col space-y-4 p-4">
+              <Link href="/" className="flex items-center space-x-2 mb-4">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-6 w-6 text-primary"
+                  >
+                    <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+                    <path d="M12 3v7" />
+                    <path d="m5 8.5 7 7" />
+                    <path d="m19 8.5-7 7" />
+                  </svg>
+                  <span className="font-bold font-headline text-lg">ZenFlow</span>
+                </Link>
+                {navLinks.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={cn(
+                      "flex items-center p-2 rounded-md text-lg",
+                      pathname === href
+                        ? "bg-primary/10 text-primary font-semibold"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                    )}
+                  >
+                    <Icon className="h-5 w-5 mr-3" />
+                    {label}
+                  </Link>
+                ))}
+                 <Link
+                  href="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center p-2 rounded-md text-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                >
+                  <LogIn className="h-5 w-5 mr-3" />
+                  Login
+                </Link>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );
