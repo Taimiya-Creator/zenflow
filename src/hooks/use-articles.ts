@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import { 
   collection, 
   getDocs,
@@ -21,7 +21,7 @@ export function useArticles() {
   
   const articlesCollection = collection(db, 'articles');
 
-  const getArticles = async () => {
+  const getArticles = useCallback(async (): Promise<Article[]> => {
     try {
       const snapshot = await getDocs(articlesCollection);
       return snapshot.docs.map(doc => ({
@@ -37,7 +37,7 @@ export function useArticles() {
       });
       return [];
     }
-  };
+  }, [articlesCollection, toast]);
   
   const getArticleBySlug = useCallback(async (slug: string): Promise<Article | null> => {
     try {
@@ -113,7 +113,7 @@ export function useArticles() {
     id: string,
     currentSlug: string,
     data: { title: string; content: string; tags: string[] }
-  ) => {
+  ): Promise<string | undefined> => {
     const articleRef = doc(db, 'articles', id);
     const newSlug = slugify(data.title);
 
@@ -126,7 +126,7 @@ export function useArticles() {
           description: "An article with this new title already exists. Please choose a different title.",
           variant: "destructive",
         });
-        return currentSlug;
+        return;
       }
     }
     
@@ -144,7 +144,6 @@ export function useArticles() {
         description: "Could not update the article.",
         variant: "destructive"
       });
-      return currentSlug;
     }
   };
 
@@ -154,7 +153,6 @@ export function useArticles() {
       toast({
         title: "Success!",
         description: "Article has been deleted.",
-        variant: 'destructive'
       });
     } catch (error) {
       console.error("Error deleting document: ", error);

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter, notFound } from "next/navigation";
 import { ArticleEditor } from "@/components/ArticleEditor";
 import { useArticles } from "@/hooks/use-articles";
@@ -16,20 +16,21 @@ export default function EditArticlePage() {
 
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
 
-  useEffect(() => {
+  const fetchArticle = useCallback(async () => {
     if (!slug) return;
-    const fetchArticle = async () => {
-      setIsLoading(true);
-      const foundArticle = await getArticleBySlug(slug);
-      if (foundArticle) {
-        setArticle(foundArticle);
-      } else {
-        notFound();
-      }
-      setIsLoading(false);
-    };
-    fetchArticle();
+    setIsLoading(true);
+    const foundArticle = await getArticleBySlug(slug);
+    if (foundArticle) {
+      setArticle(foundArticle);
+    } else {
+      notFound();
+    }
+    setIsLoading(false);
   }, [slug, getArticleBySlug, notFound]);
+
+  useEffect(() => {
+    fetchArticle();
+  }, [fetchArticle]);
 
 
   const handleSubmit = async (articleData: {
@@ -39,10 +40,15 @@ export default function EditArticlePage() {
   }) => {
     if (!article || !article.id) return;
     const newSlug = await updateArticle(article.id, article.slug, articleData);
-    if (newSlug && newSlug !== article.slug) {
+    
+    if (newSlug) {
+      // If the slug changed, redirect to the new slug URL
+      // Otherwise, just refresh the data on the current page
+      if (newSlug !== article.slug) {
         router.push(`/admin/edit/${newSlug}`);
-    } else {
-        router.refresh();
+      } else {
+        fetchArticle();
+      }
     }
   };
   

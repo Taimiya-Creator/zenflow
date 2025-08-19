@@ -2,7 +2,7 @@
 "use client";
 
 import { notFound, useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { format } from "date-fns";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -17,23 +17,23 @@ export default function ArticlePage() {
   const [article, setArticle] = useState<Article | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchArticle = useCallback(async () => {
     const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
     if (!slug) return;
 
-    const fetchArticle = async () => {
-      setIsLoading(true);
-      const foundArticle = await getArticleBySlug(slug);
-      if (foundArticle) {
-        setArticle(foundArticle);
-      } else {
-        notFound();
-      }
-      setIsLoading(false);
+    setIsLoading(true);
+    const foundArticle = await getArticleBySlug(slug);
+    if (foundArticle) {
+      setArticle(foundArticle);
+    } else {
+      notFound();
     }
-    
-    fetchArticle();
+    setIsLoading(false);
   }, [params.slug, getArticleBySlug, notFound]);
+  
+  useEffect(() => {
+    fetchArticle();
+  }, [fetchArticle]);
 
 
   if (isLoading) {
