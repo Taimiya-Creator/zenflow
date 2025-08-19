@@ -29,6 +29,9 @@ export default function RootLayout({
           <main className="flex-grow container mx-auto px-4 py-8">
             {children}
           </main>
+          <footer className="py-4 text-center text-sm text-muted-foreground border-t">
+            Designed by Zenova (Taimiya Amjad)
+          </footer>
           <Toaster />
         </AuthProvider>
       </body>
