@@ -7,7 +7,13 @@ import { CodeXml, Home, NotebookPen, Info, Menu, LogIn, User } from "lucide-reac
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 const navLinks = [
   { href: "/", label: "Home", icon: Home },
@@ -87,6 +93,9 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left">
+              <SheetHeader>
+                <SheetTitle className="sr-only">Main Menu</SheetTitle>
+              </SheetHeader>
               <div className="flex flex-col space-y-4 p-4">
               <Link href="/" className="flex items-center space-x-2 mb-4">
                   <svg
