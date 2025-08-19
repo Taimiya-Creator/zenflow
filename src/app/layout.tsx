@@ -30,8 +30,8 @@ export default function RootLayout({
             {children}
           </main>
           <footer className="py-6 text-center text-sm text-muted-foreground border-t space-y-2">
-            <p>Designed by Zenova (Taimiya Amjad)</p>
             <p>ZenFlow 2025. All Rights Reserved</p>
+            <p>Designed by Zenova (Taimiya Amjad)</p>
           </footer>
           <Toaster />
         </AuthProvider>
