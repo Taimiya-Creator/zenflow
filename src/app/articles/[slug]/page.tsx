@@ -18,6 +18,7 @@ export default function ArticlePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchArticle = useCallback(async () => {
+    // Correctly extract the slug from the params object.
     const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
     if (!slug) return;
 
@@ -29,7 +30,7 @@ export default function ArticlePage() {
       notFound();
     }
     setIsLoading(false);
-  }, [params.slug, getArticleBySlug, notFound]);
+  }, [params, getArticleBySlug]);
   
   useEffect(() => {
     fetchArticle();
