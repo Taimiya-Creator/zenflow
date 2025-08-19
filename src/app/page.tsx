@@ -1,42 +1,10 @@
 
-"use client";
-
-import { useEffect, useState } from "react";
 import { ArticleList } from "@/components/ArticleList";
-import { useArticles } from "@/hooks/use-articles";
+import { getArticlesServer } from "@/lib/articles.server";
 import type { Article } from "@/lib/types";
 
-export default function Home() {
-  const { getArticles } = useArticles();
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchArticles = async () => {
-      setIsLoading(true);
-      const fetchedArticles = await getArticles();
-      setArticles(fetchedArticles);
-      setIsLoading(false);
-    };
-
-    fetchArticles();
-  }, [getArticles]);
-
-  if (isLoading) {
-    return (
-      <div className="space-y-8">
-        <header className="text-center space-y-2">
-          <div className="h-12 bg-muted w-1/2 mx-auto rounded-md animate-pulse"></div>
-          <div className="h-6 bg-muted w-3/4 mx-auto rounded-md animate-pulse"></div>
-        </header>
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-64 bg-muted rounded-lg animate-pulse"></div>
-          ))}
-        </div>
-      </div>
-    );
-  }
+export default async function Home() {
+  const articles: Article[] = await getArticlesServer();
 
   return (
     <div className="space-y-8 animate-fade-in-up">

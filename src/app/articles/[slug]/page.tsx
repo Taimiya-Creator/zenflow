@@ -1,63 +1,24 @@
 
-"use client";
-
-import { notFound, useParams } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { useArticles } from "@/hooks/use-articles";
+import { getArticleBySlugServer } from "@/lib/articles.server";
 import { ArticleView } from "@/components/ArticleView";
 import { Badge } from "@/components/ui/badge";
-import type { Article } from "@/lib/types";
 
-export default function ArticlePage() {
-  const params = useParams();
-  const { getArticleBySlug } = useArticles();
-  const [article, setArticle] = useState<Article | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+interface ArticlePageProps {
+  params: {
+    slug: string;
+  };
+}
 
-  const fetchArticle = useCallback(async () => {
-    const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-    if (!slug) return;
-
-    setIsLoading(true);
-    const foundArticle = await getArticleBySlug(slug);
-    if (foundArticle) {
-      setArticle(foundArticle);
-    } else {
-      notFound();
-    }
-    setIsLoading(false);
-  }, [params.slug, getArticleBySlug]);
-  
-  useEffect(() => {
-    fetchArticle();
-  }, [fetchArticle]);
-
-
-  if (isLoading) {
-    return (
-        <div className="max-w-4xl mx-auto animate-pulse">
-            <div className="h-6 w-40 bg-muted rounded mb-4"></div>
-            <div className="h-12 w-3/4 bg-muted rounded mb-3"></div>
-            <div className="h-5 w-1/2 bg-muted rounded mb-4"></div>
-            <div className="flex gap-2 mb-8">
-                <div className="h-6 w-20 bg-muted rounded-full"></div>
-                <div className="h-6 w-24 bg-muted rounded-full"></div>
-            </div>
-            <div className="space-y-4">
-                <div className="h-5 w-full bg-muted rounded"></div>
-                <div className="h-5 w-full bg-muted rounded"></div>
-                <div className="h-5 w-5/6 bg-muted rounded"></div>
-            </div>
-        </div>
-    );
-  }
+export default async function ArticlePage({ params }: ArticlePageProps) {
+  const { slug } = params;
+  const article = await getArticleBySlugServer(slug);
   
   if (!article) {
     notFound();
-    return null;
   }
 
   const formattedDate = format(new Date(article.publishedDate), "MMMM d, yyyy");

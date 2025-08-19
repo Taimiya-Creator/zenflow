@@ -10,12 +10,16 @@ import {
   deleteDoc, 
   doc,
   query,
-  where
+  where,
+  orderBy
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "./use-toast";
 import type { Article } from "@/lib/types";
 
+// Server-side functions moved to src/lib/articles.server.ts to avoid client/server conflicts
+
+// Client-side hook for admin dashboard
 export function useArticles() {
   const { toast } = useToast();
   
@@ -23,12 +27,14 @@ export function useArticles() {
 
   const getArticles = useCallback(async (): Promise<Article[]> => {
     try {
-      const snapshot = await getDocs(articlesCollection);
+      const q = query(articlesCollection, orderBy("publishedDate", "desc"));
+      const snapshot = await getDocs(q);
       return snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       } as Article));
-    } catch (error) {
+    } catch (error)
+    {
       console.error("Error fetching articles: ", error);
       toast({
         title: "Error",
