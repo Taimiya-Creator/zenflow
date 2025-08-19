@@ -1,4 +1,33 @@
 import Image from "next/image";
+import { Rocket, Code, Server, Gift, Layers } from "lucide-react";
+
+const journey = [
+  {
+    year: "2020",
+    description: "Started coding and editing journey",
+    icon: Rocket,
+  },
+  {
+    year: "2021",
+    description: "Built personal projects and explored APIs",
+    icon: Code,
+  },
+  {
+    year: "2022",
+    description: "Founded Hexa Host",
+    icon: Server,
+  },
+  {
+    year: "2022",
+    description: "Released Flex UI Kit, Anime API",
+    icon: Gift,
+  },
+  {
+    year: "2022",
+    description: "Mastered full-stack, built SaaS tools",
+    icon: Layers,
+  },
+];
 
 export default function AboutPage() {
   return (
@@ -38,6 +67,39 @@ export default function AboutPage() {
             data-ai-hint="team collaboration"
             className="rounded-lg shadow-2xl object-cover"
           />
+        </div>
+      </div>
+
+      <div className="mb-16">
+        <header className="text-center mb-12">
+          <h2 className="text-4xl font-bold font-headline tracking-tight">
+            Meet the Creator
+          </h2>
+          <p className="text-lg text-muted-foreground mt-2">
+            This project was brought to life by Taimiya Amjad.
+          </p>
+        </header>
+        <div className="max-w-2xl mx-auto">
+          <h3 className="text-2xl font-headline font-semibold mb-6 text-center">
+            My Journey
+          </h3>
+          <ul className="space-y-4">
+            {journey.map((item, index) => (
+              <li
+                key={index}
+                className="flex items-center space-x-4 p-4 bg-card rounded-lg shadow-sm"
+              >
+                <div className="flex-shrink-0 bg-primary/10 text-primary p-3 rounded-full">
+                  <item.icon className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="font-semibold text-lg">
+                    <span className="font-headline">{item.year}:</span> {item.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
