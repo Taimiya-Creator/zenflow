@@ -1,21 +1,12 @@
+
 "use client";
 
-import { useState, useTransition } from "react";
-import { Sparkles, Save, Loader, ClipboardCopy, Check } from "lucide-react";
-import { summarizeArticle } from "@/ai/flows/summarize-article";
+import { useState } from "react";
+import { Save, ClipboardCopy, Check } from "lucide-react";
 import type { Article, Snippet } from "@/lib/types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 
 interface ArticleViewProps {
   article: Article;
@@ -58,35 +49,11 @@ const CodeBlock = ({
 };
 
 export function ArticleView({ article }: ArticleViewProps) {
-  const [summary, setSummary] = useState<string | null>(null);
-  const [showSummary, setShowSummary] = useState(false);
-  const [isPending, startTransition] = useTransition();
   const [savedSnippets, setSavedSnippets] = useLocalStorage<Snippet[]>(
     "zenflow-snippets",
     []
   );
   const { toast } = useToast();
-
-  const handleSummarize = () => {
-    startTransition(async () => {
-      if (summary) {
-        setShowSummary(!showSummary);
-        return;
-      }
-      try {
-        const result = await summarizeArticle({ articleContent: article.content });
-        setSummary(result.summary);
-        setShowSummary(true);
-      } catch (error) {
-        toast({
-          title: "Error Summarizing",
-          description: "Could not generate a summary for this article.",
-          variant: "destructive",
-        });
-        console.error(error);
-      }
-    });
-  };
 
   const handleSaveSnippet = (code: string) => {
     const isAlreadySaved = savedSnippets.some(s => s.code === code && s.articleSlug === article.slug);
@@ -111,41 +78,6 @@ export function ArticleView({ article }: ArticleViewProps) {
 
   return (
     <div className="prose dark:prose-invert max-w-none">
-      <div className="flex items-center justify-between p-4 border rounded-lg mb-8">
-        <div className="flex items-center space-x-2">
-          <Sparkles className="h-5 w-5 text-primary" />
-          <Label htmlFor="summary-toggle" className="font-semibold">
-            Toggle AI Summary
-          </Label>
-        </div>
-        <div className="flex items-center gap-4">
-          <Button onClick={handleSummarize} disabled={isPending} size="sm">
-            {isPending && !summary ? (
-              <Loader className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
-            {summary ? "Show/Hide Summary" : "Generate Summary"}
-          </Button>
-        </div>
-      </div>
-
-      {isPending && !summary && (
-        <p className="text-center text-muted-foreground">Generating summary...</p>
-      )}
-
-      {showSummary && summary && (
-        <Card className="mb-8 bg-primary/5 border-primary/20">
-          <CardHeader>
-            <CardTitle className="font-headline text-lg flex items-center">
-              <Sparkles className="h-5 w-5 mr-2 text-primary" />
-              AI Summary
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-foreground/90">{summary}</p>
-          </CardContent>
-        </Card>
-      )}
-
       <div>
         {contentParts.map((part, index) => {
           if (part.startsWith("```")) {

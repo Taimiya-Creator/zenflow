@@ -18,7 +18,6 @@ export default function ArticlePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchArticle = useCallback(async () => {
-    // Correctly extract the slug from the params object.
     const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
     if (!slug) return;
 
@@ -30,7 +29,7 @@ export default function ArticlePage() {
       notFound();
     }
     setIsLoading(false);
-  }, [params, getArticleBySlug]);
+  }, [params.slug, getArticleBySlug]);
   
   useEffect(() => {
     fetchArticle();
@@ -57,7 +56,6 @@ export default function ArticlePage() {
   }
   
   if (!article) {
-    // This will render the not-found.tsx component
     notFound();
     return null;
   }
