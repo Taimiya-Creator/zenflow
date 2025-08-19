@@ -34,7 +34,8 @@ export default function LoginPage() {
         title: "Login Successful",
         description: "Redirecting to the admin dashboard...",
       });
-      router.push("/admin");
+      // Use replace to avoid the user going back to the login page
+      router.replace("/admin");
     } catch (error) {
       console.error(error);
       toast({
