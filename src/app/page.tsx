@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { ArticleList } from "@/components/ArticleList";
 import { useArticles } from "@/hooks/use-articles";
 import type { Article } from "@/lib/types";
@@ -11,16 +11,16 @@ export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchArticles = useCallback(async () => {
-    setIsLoading(true);
-    const articles = await getArticles();
-    setArticles(articles);
-    setIsLoading(false);
-  }, [getArticles]);
-
   useEffect(() => {
+    const fetchArticles = async () => {
+      setIsLoading(true);
+      const fetchedArticles = await getArticles();
+      setArticles(fetchedArticles);
+      setIsLoading(false);
+    };
+
     fetchArticles();
-  }, [fetchArticles]);
+  }, [getArticles]);
 
   if (isLoading) {
     return (
