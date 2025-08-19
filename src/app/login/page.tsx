@@ -23,19 +23,20 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email && password) {
-      // In a real app, you'd have actual authentication logic here
+    if (
+      email === "taimiyaamjad0@gmail.com" &&
+      password === "123456789"
+    ) {
       console.log("Logging in with:", { email, password });
       toast({
         title: "Login Successful",
         description: "Redirecting to the admin dashboard...",
       });
-      // Redirect to admin dashboard on successful login
       router.push("/admin");
     } else {
       toast({
         title: "Login Failed",
-        description: "Please enter both email and password.",
+        description: "Invalid email or password.",
         variant: "destructive",
       });
     }
