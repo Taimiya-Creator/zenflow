@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useArticles } from "@/hooks/use-articles";
 import { Button } from "@/components/ui/button";
@@ -25,9 +26,28 @@ import {
 } from "@/components/ui/alert-dialog";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { format } from "date-fns";
+import type { Article } from "@/lib/types";
 
 export default function AdminDashboardPage() {
-  const { articles, deleteArticle, isLoading } = useArticles();
+  const { getArticles, deleteArticle } = useArticles();
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchArticles = async () => {
+      setIsLoading(true);
+      const fetchedArticles = await getArticles();
+      setArticles(fetchedArticles);
+      setIsLoading(false);
+    };
+    fetchArticles();
+  }, [getArticles]);
+
+  const handleDelete = async (id: string) => {
+    await deleteArticle(id);
+    const updatedArticles = await getArticles();
+    setArticles(updatedArticles);
+  }
 
   if (isLoading) {
     return <div>Loading articles...</div>;
@@ -82,7 +102,7 @@ export default function AdminDashboardPage() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => article.id && deleteArticle(article.id)}>
+                    <AlertDialogAction onClick={() => article.id && handleDelete(article.id)}>
                       Delete
                     </AlertDialogAction>
                   </AlertDialogFooter>

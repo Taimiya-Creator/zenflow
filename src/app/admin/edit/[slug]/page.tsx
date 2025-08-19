@@ -10,25 +10,26 @@ import type { Article } from "@/lib/types";
 export default function EditArticlePage() {
   const router = useRouter();
   const params = useParams();
-  const { getArticleBySlug, updateArticle, isLoading } = useArticles();
+  const { getArticleBySlug, updateArticle } = useArticles();
   const [article, setArticle] = useState<Article | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
 
   useEffect(() => {
-    if (slug) {
-      // The articles hook might still be loading.
-      // We find the article from the hook's state if available.
-      const foundArticle = getArticleBySlug(slug);
+    if (!slug) return;
+    const fetchArticle = async () => {
+      setIsLoading(true);
+      const foundArticle = await getArticleBySlug(slug);
       if (foundArticle) {
         setArticle(foundArticle);
-      }
-      // If not found and the hook has finished loading, it means the article doesn't exist.
-      else if (!isLoading) {
+      } else {
         notFound();
       }
-    }
-  }, [slug, getArticleBySlug, isLoading, notFound]);
+      setIsLoading(false);
+    };
+    fetchArticle();
+  }, [slug, getArticleBySlug, notFound]);
 
 
   const handleSubmit = async (articleData: {
@@ -41,7 +42,6 @@ export default function EditArticlePage() {
     if (newSlug && newSlug !== article.slug) {
         router.push(`/admin/edit/${newSlug}`);
     } else {
-        // If slug didn't change, just refresh to show potential toast message etc.
         router.refresh();
     }
   };

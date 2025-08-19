@@ -1,3 +1,4 @@
+
 "use client";
 
 import { notFound, useParams } from "next/navigation";
@@ -12,16 +13,27 @@ import type { Article } from "@/lib/types";
 
 export default function ArticlePage() {
   const params = useParams();
-  const { getArticleBySlug, isLoading } = useArticles();
+  const { getArticleBySlug } = useArticles();
   const [article, setArticle] = useState<Article | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!isLoading) {
-      const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-      const foundArticle = getArticleBySlug(slug);
-      setArticle(foundArticle || null);
+    const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
+    if (!slug) return;
+
+    const fetchArticle = async () => {
+      setIsLoading(true);
+      const foundArticle = await getArticleBySlug(slug);
+      if (foundArticle) {
+        setArticle(foundArticle);
+      } else {
+        notFound();
+      }
+      setIsLoading(false);
     }
-  }, [params.slug, getArticleBySlug, isLoading]);
+    
+    fetchArticle();
+  }, [params.slug, getArticleBySlug, notFound]);
 
 
   if (isLoading) {

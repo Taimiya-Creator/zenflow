@@ -4,13 +4,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { 
   collection, 
-  onSnapshot, 
+  getDocs,
   addDoc, 
   updateDoc, 
   deleteDoc, 
   doc,
   query,
-  getDocs,
   where
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -18,37 +17,47 @@ import { useToast } from "./use-toast";
 import type { Article } from "@/lib/types";
 
 export function useArticles() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   
   const articlesCollection = collection(db, 'articles');
 
-  useEffect(() => {
-    const unsubscribe = onSnapshot(articlesCollection, (snapshot) => {
-      const articlesData = snapshot.docs.map(doc => ({
+  const getArticles = async () => {
+    try {
+      const snapshot = await getDocs(articlesCollection);
+      return snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       } as Article));
-      setArticles(articlesData);
-      setIsLoading(false);
-    }, (error) => {
+    } catch (error) {
       console.error("Error fetching articles: ", error);
       toast({
         title: "Error",
         description: "Could not fetch articles from the database.",
         variant: "destructive"
       });
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      return [];
+    }
+  };
   
-  const getArticleBySlug = useCallback((slug: string) => {
-    return articles.find((a) => a.slug === slug);
-  }, [articles]);
+  const getArticleBySlug = useCallback(async (slug: string): Promise<Article | null> => {
+    try {
+        const q = query(articlesCollection, where("slug", "==", slug));
+        const querySnapshot = await getDocs(q);
+        if (querySnapshot.empty) {
+            return null;
+        }
+        const docData = querySnapshot.docs[0];
+        return { id: docData.id, ...docData.data() } as Article;
+    } catch (error) {
+        console.error("Error fetching article by slug:", error);
+        toast({
+            title: "Error",
+            description: "Could not fetch the article.",
+            variant: "destructive",
+        });
+        return null;
+    }
+  }, [articlesCollection, toast]);
 
   const slugify = (title: string) =>
     title
@@ -65,7 +74,6 @@ export function useArticles() {
   }) => {
     const slug = slugify(data.title);
     
-    // Check if slug already exists in Firestore
     const q = query(articlesCollection, where("slug", "==", slug));
     const querySnapshot = await getDocs(q);
     
@@ -81,7 +89,7 @@ export function useArticles() {
     const newArticle = {
       ...data,
       slug,
-      author: "Admin User", // Placeholder author
+      author: "Admin User",
       publishedDate: new Date().toISOString(),
     };
     
@@ -118,7 +126,7 @@ export function useArticles() {
           description: "An article with this new title already exists. Please choose a different title.",
           variant: "destructive",
         });
-        return currentSlug; // Return original slug on failure
+        return currentSlug;
       }
     }
     
@@ -128,7 +136,7 @@ export function useArticles() {
         title: "Success!",
         description: "Article has been updated.",
       });
-      return newSlug; // Return new slug on success
+      return newSlug;
     } catch (error) {
       console.error("Error updating document: ", error);
       toast({
@@ -136,7 +144,7 @@ export function useArticles() {
         description: "Could not update the article.",
         variant: "destructive"
       });
-      return currentSlug; // Return original slug on failure
+      return currentSlug;
     }
   };
 
@@ -159,8 +167,7 @@ export function useArticles() {
   };
 
   return {
-    articles,
-    isLoading,
+    getArticles,
     getArticleBySlug,
     addArticle,
     updateArticle,
