@@ -33,11 +33,11 @@ export function Header() {
       return (
         <>
           <Link
-            href="/admin"
+            href="/admin1"
             className={cn(
               buttonVariants({ variant: "ghost" }),
               "transition-colors duration-300",
-              pathname === "/admin" && "text-primary hover:text-primary font-semibold"
+              pathname.startsWith("/admin1") && "text-primary hover:text-primary font-semibold"
             )}
           >
             <User className="h-4 w-4 mr-2" />
@@ -69,10 +69,10 @@ export function Header() {
       return (
         <>
           <Link
-            href="/admin"
+            href="/admin1"
             onClick={onAction}
             className={cn("flex items-center p-2 rounded-md text-lg",
-               pathname.startsWith('/admin')
+               pathname.startsWith('/admin1')
                 ? "bg-primary/10 text-primary font-semibold"
                 : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
             )}
