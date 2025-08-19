@@ -11,13 +11,18 @@ export default function AdminLayout({
 }) {
   const { user, loading } = useRequireAuth();
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
         <div>Loading...</div>
       </div>
     );
   }
+
+  if (!user) {
+    return null; // or a redirect message, but useRequireAuth handles the redirect
+  }
+
 
   return (
     <div className="max-w-6xl mx-auto">
