@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CodeXml, Home, NotebookPen, Info, Menu, LogIn, User } from "lucide-react";
+import { CodeXml, Home, Info, Menu, LogIn, User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -19,7 +19,6 @@ const navLinks = [
   { href: "/", label: "Home", icon: Home },
   { href: "/about", label: "About", icon: Info },
   { href: "/snippets", label: "Snippets", icon: CodeXml },
-  { href: "/admin", label: "Dashboard", icon: User },
 ];
 
 export function Header() {
