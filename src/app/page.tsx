@@ -3,6 +3,8 @@ import { ArticleList } from "@/components/ArticleList";
 import { getArticlesServer } from "@/lib/articles.server";
 import type { Article } from "@/lib/types";
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const articles: Article[] = await getArticlesServer();
 
